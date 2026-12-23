@@ -77,10 +77,24 @@ test_that("rm_nas returns correctly", {
 test_that("add_nas returns correctly", {
   expect_equal(add_nas(x = c(5, 6, 7, 8), nas_indices_removed = 3), 
                list(x = c(5, 6, NA, 7, 8), y = NULL))
+  expect_equal(add_nas(x = c(5, 6, 7, 8), y = NULL, nas_indices_removed = 3),
+               list(x = c(5, 6, NA, 7, 8), y = NULL))
   expect_equal(add_nas(x = c(5, 6, 7, 8), y = 1:4, nas_indices_removed = 3), 
                list(x = c(5, 6, NA, 7, 8), y = c(1, 2, NA, 3, 4)))
   expect_equal(add_nas(x = c(), nas_indices_removed = 1:5),
                list(x = rep(NA, 5), y = NULL))
+  expect_equal(add_nas(x = c(), y = NULL, nas_indices_removed = 1:5),
+               list(x = rep(NA, 5), y = NULL))
+  expect_equal(add_nas(x = c(), y = c(), nas_indices_removed = 1:5),
+               list(x = rep(NA, 5), y = rep(NA, 5)))
+  expect_equal(add_nas(x = numeric(0), nas_indices_removed = 1:5),
+               list(x = rep(as.numeric(NA), 5), y = NULL))
+  expect_equal(add_nas(x = numeric(0), y = numeric(0), nas_indices_removed = 1:5),
+               list(x = rep(as.numeric(NA), 5), y = rep(as.numeric(NA), 5)))
+  expect_error(add_nas(x = c(5, 6), y = c(), nas_indices_removed = 3),
+               "x and y for NA addition are not the same length")
+  expect_error(add_nas(x = c(5, 6), y = numeric(0), nas_indices_removed = 3),
+               "x and y for NA addition are not the same length")
 })
 
 test_that("reorder_xy returns correctly", {

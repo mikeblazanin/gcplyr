@@ -363,11 +363,9 @@ rm_nas <- function(..., na.rm, stopifNA = FALSE) {
 #' `NA`'s will be added to `x` and `y` at indices specified where they had 
 #' been previously removed
 #' 
-#' Note: if `x` `vector` is empty (because all values were removed), this function
-#' will return a `vector` of all `NA`'s for `x`. However, if `y` `vector` is
-#' empty (because all values were removed), this function will not return
-#' anything for `y` (because it's seen as `NULL`, the default value for `y`, which
-#' is an optional argument). See Github Issue #231
+#' Note: if `x` (or `y`) is an empty `vector` (e.g. because all values were
+#' removed), this function will return a `vector` of all `NA`'s for `x` (and
+#' `y`). If `y` is omitted or `NULL`, `y` in the returned `list` is `NULL`.
 #' 
 #' @param x `vector` to add `NA`'s to
 #' @param y Optional second `vector` to add `NA`'s to
@@ -380,12 +378,13 @@ rm_nas <- function(..., na.rm, stopifNA = FALSE) {
 #' 
 #' @noRd
 add_nas <- function(x, y = NULL, nas_indices_removed) {
+  y_is_empty_c <- !missing(y) && identical(substitute(y), quote(c()))
   if(!is.null(nas_indices_removed)) {
-    if(!is.null(y) & length(x) != length(y)) {
+    if((!is.null(y) || y_is_empty_c) && length(x) != length(y)) {
       stop("x and y for NA addition are not the same length")
     }
     
-    return_indices <- 1:length(x)
+    return_indices <- seq_len(length(x))
     for (index in nas_indices_removed) {
       return_indices[return_indices >= index] <-
         return_indices[return_indices >= index] + 1
@@ -395,7 +394,7 @@ add_nas <- function(x, y = NULL, nas_indices_removed) {
                 "y" = NULL)
     if(!is.null(x)) {out[["x"]][return_indices] <- x}
     
-    if(!is.null(y)) {
+    if(!is.null(y) || y_is_empty_c) {
       out[["y"]] <- rep(NA, length(x) + length(nas_indices_removed))
       if(!is.null(y)) {out[["y"]][return_indices] <- y}
     }
